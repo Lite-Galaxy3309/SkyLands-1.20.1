@@ -1,0 +1,107 @@
+# ============================================================
+#  SkyLands --- 睡觉有概率把你送进某个"梦境世界"
+#
+#  地形由 DreamGenerator(OldGenerator)生成,本插件只负责:
+#    - 睡觉按概率把人送进去(一次判定,命中后在下面几个世界里等概率随机)
+#    - 死在里面 / 掉出虚空 时送回主世界
+#
+#  需要的插件:DreamGenerator(= OldGenerator)
+# ============================================================
+
+enabled: true
+
+# 睡醒被送走的概率(0 ~ 100,支持小数)。
+# 注意这是"被送走"的总概率,不是每个世界各判一次。
+chance: 15
+
+# 禁用刷怪(对所有梦境世界生效)
+disable-mob-spawning: true
+
+sleep:
+  # 只有在主世界睡觉才算数
+  require-overworld: true
+  # 已经在梦境世界里的不重复送
+  skip-if-in-dream: true
+
+# ------------------------------------------------------------
+#  梦境世界列表
+#  key = 世界名(generator 之外还会在服务端根目录建同名文件夹)
+#  generator-id 交给 DreamGenerator:
+#    sb173        = Beta 1.7.3 天域(浮空岛)   <- 你现在有的
+#    b173         = Beta 1.7.3 主世界 / 下界(取决于 environment)
+#    alpha        = Alpha 1.2.3_02 主世界(地形和 b173 是同一套代码)
+#    alpha_winter = Alpha 1.1.x 的"雪世界"(Alpha winter)
+#    infdev       = InfDev 227 主世界(高度图地形,海洋偏多,有砖块金字塔)
+#
+#  月球不在这里:它由单独的 MoonDream 插件管理(主世界飞到 y=700 进入)。
+#
+#  environment(可选,默认 NORMAL):
+#    NORMAL = 主世界     NETHER = 下界(会走 Beta 下界生成器)
+#    THE_END 不支持:DreamGenerator 碰到末地会直接抛异常,该世界会被跳过
+# ------------------------------------------------------------
+worlds:
+  skylands:
+    generator-id: sb173
+    # 出生平台高度,0 = 自动找原点最高方块
+    spawn-y: 0
+    # 自动探测到虚空时,用这个高度铺平台
+    fallback-y: 100
+    # 出生平台半径(方块),0 = 不铺
+    spawn-platform-radius: 3
+    # 地形只到 0..127,所以虚空线是 0;玩家掉到 y<0 就送回主世界
+    void-y: 0
+
+  # Alpha 1.2.3_02 主世界。严格按它自己的 replaceBlocksForBiome:
+  # 砂砾噪声的 X/Z 是交叉的((var2*16), 109.0134, (var1*16)),和 Beta 相反。
+  # 所以它和 beta 的地形起伏完全相同,但砂砾斑块沿对角线镜像。
+  alpha:
+    generator-id: alpha
+    spawn-y: 0
+    fallback-y: 100
+    spawn-platform-radius: 3
+    void-y: 0
+
+  # Beta 1.7.3 主世界。砂砾噪声不交叉,表层也按 Beta 的写法。
+  beta:
+    generator-id: b173
+    spawn-y: 0
+    fallback-y: 100
+    spawn-platform-radius: 3
+    void-y: 0
+
+  infdev:
+    generator-id: infdev
+    # 0 = 自动取出生点最高方块,InfDev 地形起伏大,别写死高度
+    spawn-y: 0
+    fallback-y: 100
+    spawn-platform-radius: 3
+    void-y: 0
+
+  # Alpha v1.0.4 的「冬天模式」。三条特征:持续降雪、暴露在雪中的方块盖雪、水面结冰。
+  # 地形和 alpha 完全一样,只换表层。
+  winter:
+    generator-id: alpha_winter
+    spawn-y: 0
+    fallback-y: 100
+    spawn-platform-radius: 3
+    void-y: 0
+    # 冬天模式。对应 Alpha v1.0.4 level.dat 里那一个 SnowCovered 标志,一个开关管两件事:
+    #   1) 常驻降雨 —— 群系是冷的(雪原/雪林),落下来是雪。原版"持续降雪"是客户端
+    #      渲染器直接画的,服务端只能用这个办法逼近。
+    #   2) 每秒按 World.tick 的规则随机挑列:方块光<10 且顶上空气时,下方实心就补雪,
+    #      下方是水就把水面冻成冰。
+    winter-mode: true
+
+  # Alpha 1.2.0(2010 万圣节更新)加入的下界 —— 就是最原始的那版:
+  # 128 格高的巨洞、y=32 的岩浆海、y≈64 那条带里夹着灵魂沙和砂砾、
+  # 顶上垂着荧光石簇、地面有岩浆瀑布和火。
+  # 没有下界要塞、没有烈焰人、没有下界砖。Beta 1.7.3 沿用同一套生成器。
+  # 注意它走的是 NETHER 分支,generator-id 只要合法即可。
+  alphanether:
+    generator-id: b173
+    environment: NETHER
+    # 0 = 默认 64。下界顶上封着基岩,自动"取最高方块"会拿到天花板,所以这里不自动探测
+    spawn-y: 0
+    fallback-y: 100
+    spawn-platform-radius: 3
+    void-y: 0

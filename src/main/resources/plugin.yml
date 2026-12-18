@@ -1,0 +1,21 @@
+name: SkyLands
+version: 1.0.0
+main: com.minecraftwork.skylands.SkyLandsPlugin
+api-version: '1.20'
+author: MinecraftWork
+description: 睡觉有概率被送到天域(OldGenerator 的 sb173 浮空岛),死在天域回到主世界。
+softdepend: [OldGenerator, Guide]
+
+commands:
+  skylands:
+    description: 天域管理指令
+    usage: /skylands <status|on|off|chance|warp|leave|reload>
+    aliases: [sky, tianyu]
+
+permissions:
+  skylands.use:
+    description: 允许在睡觉时被送进天域
+    default: true
+  skylands.admin:
+    description: 天域管理(开关/概率/传送他人/重载)
+    default: op
